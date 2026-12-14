@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Studio Ambient Background</title>
+    <!-- Einbindung von Tailwind CSS für sauberes Layout -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Einbindung moderner Schriftarten (Inter & JetBrains Mono) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500&family=JetBrains+Mono:wght@200;300;400&display=swap" rel="stylesheet">
+
+    <style>
+        /* Grundlegende Einstellungen für Vollbild, Nicht-Interaktivität und tiefdunklen Studio-Look */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            pointer-events: none !important;
+            user-select: none !important;
+            -webkit-user-select: none !important;
+            cursor: none !important;
+        }
+
+        html, body {
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            background-color: #090a0f;
+            background-image: radial-gradient(circle at 50% 50%, #111420 0%, #090a0f 100%);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            color: rgba(255, 255, 255, 0.88);
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* Monospace Schrift für Uhrzeit & technische Details */
+        .font-mono-tech {
+            font-family: 'JetBrains Mono', monospace;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Subtiles, kaum sichtbares Studio-Raster im Hintergrund */
+        .studio-grid {
+            position: fixed;
+            inset: 0;
+            background-size: 64px 64px;
+            background-image: 
+                linear-gradient(to right, rgba(255, 255, 255, 0.018) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.018) 1px, transparent 1px);
+            mask-image: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.8) 20%, transparent 80%);
+            -webkit-mask-image: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.8) 20%, transparent 80%);
+            z-index: 1;
+        }
+
+        /* Organische Aurora / Mesh-Gradient Lichtblobs */
+        .ambient-container {
+            position: fixed;
+            inset: 0;
+            overflow: hidden;
+            z-index: 0;
+            filter: blur(110px);
+            opacity: 0.72;
+            transform: translateZ(0); /* Hardware-Beschleunigung */
+        }
+
+        .blob {
+            position: absolute;
+            border-radius: 50%;
+            mix-blend-mode: screen;
+            will-change: transform;
+        }
+
+        /* Blob 1: Tiefes Violett / Indigo */
+        .blob-1 {
+            width: 55vw;
+            height: 55vw;
+            top: -15%;
+            left: -10%;
+            background: radial-gradient(circle, rgba(99, 52, 224, 0.45) 0%, rgba(45, 22, 115, 0) 70%);
+            animation: floatOne 38s ease-in-out infinite alternate;
+        }
+
+        /* Blob 2: Sanftes Cyan / Teal */
+        .blob-2 {
+            width: 50vw;
+            height: 50vw;
+            bottom: -15%;
+            right: -5%;
+            background: radial-gradient(circle, rgba(14, 165, 233, 0.35) 0%, rgba(12, 74, 110, 0) 70%);
+            animation: floatTwo 44s ease-in-out infinite alternate;
+        }
+
+        /* Blob 3: Warmer Bernstein / Studio-Orange Akzent */
+        .blob-3 {
+            width: 42vw;
+            height: 42vw;
+            top: 35%;
+            left: 38%;
+            background: radial-gradient(circle, rgba(245, 130, 48, 0.24) 0%, rgba(120, 53, 15, 0) 70%);
+            animation: floatThree 52s ease-in-out infinite alternate;
+        }
+
+        /* Blob 4: Tiefes Mitternachtsblau */
+        .blob-4 {
+            width: 60vw;
+            height: 60vw;
+            bottom: 10%;
+            left: -15%;
+            background: radial-gradient(circle, rgba(30, 58, 138, 0.4) 0%, rgba(15, 23, 42, 0) 70%);
+            animation: floatFour 48s ease-in-out infinite alternate;
+        }
+
+        /* Extrem langsame, beruhigende Bewegungs-Keyframes */
+        @keyframes floatOne {
+            0% { transform: translate(0%, 0%) scale(1); }
+            50% { transform: translate(14%, 10%) scale(1.08); }
+            100% { transform: translate(6%, 22%) scale(0.95); }
+        }
+
+        @keyframes floatTwo {
+            0% { transform: translate(0%, 0%) scale(1); }
+            50% { transform: translate(-15%, -12%) scale(1.1); }
+            100% { transform: translate(-8%, -20%) scale(0.96); }
+        }
+
+        @keyframes floatThree {
+            0% { transform: translate(0%, 0%) scale(0.95); }
+            50% { transform: translate(-18%, 12%) scale(1.08); }
+            100% { transform: translate(12%, -10%) scale(1); }
+        }
+
+        @keyframes floatFour {
+            0% { transform: translate(0%, 0%) scale(1.05); }
+            50% { transform: translate(16%, -14%) scale(0.95); }
+            100% { transform: translate(10%, 8%) scale(1.02); }
+        }
+
+        /* Film-Grain Overlay über SVG-Filter für echten Cinema/Studio-Look ohne Banding */
+        .film-grain {
+            position: fixed;
+            inset: -50%;
+            width: 200%;
+            height: 200%;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.5'/%3E%3C/svg%3E");
+            opacity: 0.045;
+            z-index: 4;
+            animation: grainShift 8s steps(10) infinite;
+        }
+
+        @keyframes grainShift {
+            0%, 100% { transform: translate(0, 0); }
+            10% { transform: translate(-2%, -3%); }
+            20% { transform: translate(3%, 2%); }
+            30% { transform: translate(-1%, 4%); }
+            40% { transform: translate(4%, -2%); }
+            50% { transform: translate(-3%, 1%); }
+            60% { transform: translate(2%, 3%); }
+            70% { transform: translate(-4%, -1%); }
+            80% { transform: translate(1%, -4%); }
+            90% { transform: translate(-2%, 2%); }
+        }
+
+        /* Sanfte Vignette an den Bildschirmrändern */
+        .vignette {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at center, transparent 45%, rgba(5, 6, 10, 0.78) 100%);
+            z-index: 3;
+        }
+
+        /* Sanfter Glow für Typografie */
+        .text-glow {
+            text-shadow: 0 0 35px rgba(255, 255, 255, 0.14), 0 0 80px rgba(139, 92, 246, 0.15);
+        }
+
+        /* Pulsierender Studio-Indikator Punkt */
+        @keyframes studioPulse {
+            0%, 100% {
+                opacity: 0.95;
+                transform: scale(1);
+                box-shadow: 0 0 12px rgba(245, 158, 11, 0.8), 0 0 24px rgba(245, 158, 11, 0.4);
+            }
+            50% {
+                opacity: 0.35;
+                transform: scale(0.85);
+                box-shadow: 0 0 4px rgba(245, 158, 11, 0.2);
+            }
+        }
+
+        .status-dot {
+            animation: studioPulse 4.5s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Ebene 0: Organische Ambient-Lichtblobs -->
+    <div class="ambient-container">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+        <div class="blob blob-4"></div>
+    </div>
+
+    <!-- Ebene 1: Subtiles geometrisches Studio-Grid -->
+    <div class="studio-grid"></div>
+
+    <!-- Ebene 2: HTML5 Canvas für schwebende Bokeh-Lichtpartikel & Staubkörnchen -->
+    <canvas id="bokehCanvas" class="fixed inset-0 w-full h-full z-[2]"></canvas>
+
+    <!-- Ebene 3: Sanfte Vignette -->
+    <div class="vignette"></div>
+
+    <!-- Ebene 4: Ultra-feiner Cinema Film-Grain -->
+    <div class="film-grain"></div>
+
+    <!-- Ebene 5: Minimalistische Studio-Widgets (100% passiv & dekorativ) -->
+    <main class="relative z-10 w-full h-full flex flex-col justify-between p-8 sm:p-12 md:p-16 lg:p-20">
+        
+        <!-- Obere Leiste: Dezentes Studio-Badge & System-Status -->
+        <header class="flex items-center justify-between w-full">
+            <!-- Links: Dezentes Studio / Ambient Badge -->
+            <div class="flex items-center gap-3.5 px-4 py-2 rounded-full bg-white/[0.025] border border-white/[0.06] backdrop-blur-md">
+                <span class="w-2 h-2 rounded-full bg-amber-400 status-dot"></span>
+                <span class="font-mono-tech text-[11px] sm:text-xs tracking-[0.25em] text-white/60 uppercase">
+                    STUDIO // AMBIENT
+                </span>
+            </div>
+
+            <!-- Rechts: Minimalistische Atmosphäre-Anzeige -->
+            <div class="hidden sm:flex items-center gap-4 text-white/35 font-mono-tech text-xs tracking-[0.2em] uppercase">
+                <span>LO-FI SESSION</span>
+                <span class="w-1 h-1 rounded-full bg-white/25"></span>
+                <span id="phaseLabel">NIGHT MODE</span>
+            </div>
+        </header>
+
+        <!-- Mittlerer Bereich: Große, ultra-cleane Uhrzeit & Datum -->
+        <section class="flex flex-col items-center justify-center my-auto text-center">
+            <!-- Hauptuhrzeit -->
+            <div class="relative flex items-baseline justify-center">
+                <h1 id="clockTime" class="font-mono-tech font-extralight text-7xl sm:text-8xl md:text-9xl lg:text-[10.5rem] tracking-[-0.04em] text-white/90 text-glow leading-none">
+                    00:00
+                </h1>
+                <span id="clockSeconds" class="font-mono-tech font-light text-xl sm:text-2xl md:text-3xl text-white/35 ml-3 sm:ml-4 tracking-wider">
+                    00
+                </span>
+            </div>
+
+            <!-- Feine Trennlinie mit sanftem Farbverlauf -->
+            <div class="w-24 sm:w-32 h-[1px] bg-gradient-to-r from-transparent via-white/20 to-transparent my-5 sm:my-7"></div>
+
+            <!-- Datum & Wochentag -->
+            <p id="clockDate" class="font-light text-sm sm:text-base md:text-lg tracking-[0.32em] text-white/50 uppercase">
+                MONTAG · 14. DEZEMBER
+            </p>
+        </section>
+
+        <!-- Untere Leiste: Rein visueller, organisch atmender Lo-Fi Audio-Visualizer -->
+        <footer class="flex flex-col items-center justify-end w-full">
+            <div class="w-full max-w-md sm:max-w-xl h-14 sm:h-16 flex items-center justify-center">
+                <canvas id="visualizerCanvas" class="w-full h-full"></canvas>
+            </div>
+        </footer>
+
+    </main>
+
+    <script>
+        /**
+         * Studio Ambient Background Engine
+         * Beinhaltet:
+         * 1. Echtzeit-Uhrzeit & Datums-Synchronisation (lokale Systemzeit)
+         * 2. Sanft schwebende Bokeh-Lichtpartikel auf HTML5 Canvas
+         * 3. Rein visueller, ruhig atmender Lo-Fi Audio-Visualizer (ohne Ton)
+         */
+
+        (function () {
+            'use strict';
+
+            // ==========================================
+            // 1. ECHTZEIT-UHRZEIT & DATUM
+            // ==========================================
+            const clockTimeEl = document.getElementById('clockTime');
+            const clockSecondsEl = document.getElementById('clockSeconds');
+            const clockDateEl = document.getElementById('clockDate');
+            const phaseLabelEl = document.getElementById('phaseLabel');
+
+            const weekdays = [
+                'SONNTAG', 'MONTAG', 'DIENSTAG', 'MITTWOCH',
+                'DONNERSTAG', 'FREITAG', 'SAMSTAG'
+            ];
+
+            const months = [
+                'JANUAR', 'FEBRUAR', 'MÄRZ', 'APRIL', 'MAI', 'JUNI',
+                'JULI', 'AUGUST', 'SEPTEMBER', 'OKTOBER', 'NOVEMBER', 'DEZEMBER'
+            ];
+
+            function updateClock() {
+                try {
+                    const now = new Date();
+                    const hours = String(now.getHours()).padStart(2, '0');
+                    const minutes = String(now.getMinutes()).padStart(2, '0');
+                    const seconds = String(now.getSeconds()).padStart(2, '0');
+
+                    clockTimeEl.textContent = `${hours}:${minutes}`;
+                    clockSecondsEl.textContent = seconds;
+
+                    const dayName = weekdays[now.getDay()];
+                    const dayNum = now.getDate();
+                    const monthName = months[now.getMonth()];
+                    clockDateEl.textContent = `${dayName} · ${dayNum}. ${monthName}`;
+
+                    // Dezente Tageszeit-Anzeige oben rechts anpassen
+                    const h = now.getHours();
+                    if (h >= 5 && h < 12) {
+                        phaseLabelEl.textContent = 'MORNING SESSION';
+                    } else if (h >= 12 && h < 18) {
+                        phaseLabelEl.textContent = 'STUDIO FOCUS';
+                    } else if (h >= 18 && h < 23) {
+                        phaseLabelEl.textContent = 'EVENING CHILL';
+                    } else {
+                        phaseLabelEl.textContent = 'LATE NIGHT';
+                    }
+                } catch (e) {
+                    console.error('Fehler beim Aktualisieren der Uhrzeit:', e);
+                }
+            }
+
+            // Sofort initialisieren und jede Sekunde aktualisieren
+            updateClock();
+            setInterval(updateClock, 1000);
+
+            // ==========================================
+            // 2. BOKEH-LICHTPARTIKEL CANVAS
+            // ==========================================
+            const bokehCanvas = document.getElementById('bokehCanvas');
+            const bCtx = bokehCanvas.getContext('2d');
+            let bWidth = 0;
+            let bHeight = 0;
+            let particles = [];
+
+            // Farbpalette für die Bokeh-Partikel (passend zu den Lichtblobs)
+            const particleColors = [
+                { r: 167, g: 139, b: 250 }, // Sanftes Violett
+                { r: 56,  g: 189, b: 248 }, // Helles Cyan
+                { r: 251, g: 191, b: 36  }, // Warmes Bernstein / Gold
+                { r: 255, g: 255, b: 255 }  // Reines Studiolicht
+            ];
+
+            function resizeBokehCanvas() {
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                bWidth = window.innerWidth;
+                bHeight = window.innerHeight;
+                bokehCanvas.width = bWidth * dpr;
+                bokehCanvas.height = bHeight * dpr;
+                bCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            }
+
+            class BokehParticle {
+                constructor() {
+                    this.reset(true);
+                }
+
+                reset(initial = false) {
+                    this.x = Math.random() * bWidth;
+                    this.y = initial ? Math.random() * bHeight : bHeight + 40;
+                    // Unterschiedliche Größen für Tiefenunschärfe-Effekt
+                    const depth = Math.random();
+                    this.radius = depth < 0.7 ? (Math.random() * 2.5 + 1) : (Math.random() * 14 + 6);
+                    this.isBokehOrb = depth >= 0.7;
+
+                    // Extrem langsame, ruhige Drift-Geschwindigkeit
+                    this.vx = (Math.random() - 0.5) * 0.18;
+                    this.vy = -(Math.random() * 0.22 + 0.05);
+
+                    // Sanftes Pulsieren (Atmen) der Deckkraft
+                    this.baseAlpha = this.isBokehOrb
+                        ? (Math.random() * 0.06 + 0.02)
+                        : (Math.random() * 0.35 + 0.1);
+                    this.pulseSpeed = Math.random() * 0.012 + 0.004;
+                    this.pulseOffset = Math.random() * Math.PI * 2;
+
+                    this.color = particleColors[Math.floor(Math.random() * particleColors.length)];
+                }
+
+                update(time) {
+                    this.x += this.vx + Math.sin(time * 0.0005 + this.pulseOffset) * 0.08;
+                    this.y += this.vy;
+
+                    // Sanftes Ein- und Ausblenden
+                    const pulse = Math.sin(time * this.pulseSpeed + this.pulseOffset);
+                    this.currentAlpha = Math.max(0, this.baseAlpha + pulse * (this.baseAlpha * 0.45));
+
+                    // Wenn Partikel oben oder seitlich aus dem Bild gleitet, unten neu starten
+                    if (this.y < -50 || this.x < -50 || this.x > bWidth + 50) {
+                        this.reset(false);
+                    }
+                }
+
+                draw(ctx) {
+                    const { r, g, b } = this.color;
+                    if (this.isBokehOrb) {
+                        // Weicher, unscharfer Bokeh-Kreis mit Radial-Gradient
+                        const grad = ctx.createRadialGradient(
+                            this.x, this.y, 0,
+                            this.x, this.y, this.radius
+                        );
+                        grad.addColorStop(0, `rgba(${r}, ${g}, ${b}, ${this.currentAlpha})`);
+                        grad.addColorStop(0.6, `rgba(${r}, ${g}, ${b}, ${this.currentAlpha * 0.5})`);
+                        grad.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
+
+                        ctx.fillStyle = grad;
+                        ctx.beginPath();
+                        ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                        ctx.fill();
+                    } else {
+                        // Feines schwebendes Staubkörnchen im Studiolicht
+                        ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${this.currentAlpha})`;
+                        ctx.beginPath();
+                        ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+            }
+
+            function initParticles() {
+                particles = [];
+                // Partikelanzahl dynamisch an Bildschirmfläche anpassen (performant auf 1080p & 4K)
+                const count = Math.min(Math.floor((bWidth * bHeight) / 28000), 65);
+                for (let i = 0; i < count; i++) {
+                    particles.push(new BokehParticle());
+                }
+            }
+
+            // ==========================================
+            // 3. REIN VISUELLER LO-FI AUDIO-VISUALIZER
+            // ==========================================
+            const visCanvas = document.getElementById('visualizerCanvas');
+            const vCtx = visCanvas.getContext('2d');
+            let vWidth = 0;
+            let vHeight = 0;
+
+            function resizeVisCanvas() {
+                const rect = visCanvas.getBoundingClientRect();
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                vWidth = rect.width;
+                vHeight = rect.height;
+                visCanvas.width = vWidth * dpr;
+                visCanvas.height = vHeight * dpr;
+                vCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            }
+
+            function drawVisualizer(time) {
+                vCtx.clearRect(0, 0, vWidth, vHeight);
+
+                const barCount = 44;
+                const gap = 5;
+                const totalGap = gap * (barCount - 1);
+                const barWidth = Math.max(2, (vWidth - totalGap) / barCount);
+                const centerY = vHeight / 2;
+
+                // Sanfter horizontaler Farbverlauf für die Visualizer-Balken
+                const gradient = vCtx.createLinearGradient(0, 0, vWidth, 0);
+                gradient.addColorStop(0, 'rgba(139, 92, 246, 0.15)');   // Violett außen
+                gradient.addColorStop(0.25, 'rgba(56, 189, 248, 0.45)'); // Cyan
+                gradient.addColorStop(0.5, 'rgba(251, 191, 36, 0.55)');  // Warmes Amber in der Mitte
+                gradient.addColorStop(0.75, 'rgba(56, 189, 248, 0.45)'); // Cyan
+                gradient.addColorStop(1, 'rgba(139, 92, 246, 0.15)');   // Violett außen
+
+                vCtx.fillStyle = gradient;
+
+                const t = time * 0.0018; // Ruhiges, entspanntes Lo-Fi Tempo
+
+                for (let i = 0; i < barCount; i++) {
+                    // Normalisierte Position (-1 bis +1) für symmetrische Glockenkurve
+                    const norm = (i / (barCount - 1)) * 2 - 1;
+                    // Hüllkurve: In der Mitte etwas höher, zu den Rändern sanft auslaufend
+                    const envelope = Math.exp(-norm * norm * 2.4);
+
+                    // Überlagerung mehrerer langsamer Sinuswellen für organische Lo-Fi-Beat-Bewegung
+                    const wave1 = Math.sin(t * 1.4 + i * 0.28);
+                    const wave2 = Math.cos(t * 0.9 - i * 0.19);
+                    const wave3 = Math.sin(t * 2.1 + Math.abs(norm) * 4.0);
+
+                    // Sanfter "Beat-Pulse" alle paar Sekunden
+                    const slowPulse = (Math.sin(t * 1.1) + 1) * 0.5;
+
+                    const combined = ((wave1 + wave2 + wave3) / 3 + 1) * 0.5;
+                    const rawHeight = (combined * 0.65 + slowPulse * 0.35) * envelope;
+
+                    // Mindesthöhe für ruhigen Ruhezustand
+                    const barHeight = Math.max(3, rawHeight * (vHeight * 0.82));
+                    const x = i * (barWidth + gap);
+                    const y = centerY - barHeight / 2;
+                    const radius = barWidth / 2;
+
+                    // Abgerundeten Balken zeichnen
+                    vCtx.beginPath();
+                    if (vCtx.roundRect) {
+                        vCtx.roundRect(x, y, barWidth, barHeight, radius);
+                    } else {
+                        vCtx.rect(x, y, barWidth, barHeight);
+                    }
+                    vCtx.fill();
+                }
+            }
+
+            // ==========================================
+            // 4. HAUPT-ANIMATIONSSCHLEIFE (60 FPS)
+            // ==========================================
+            function animate(timestamp) {
+                // Bokeh-Partikel aktualisieren & zeichnen
+                bCtx.clearRect(0, 0, bWidth, bHeight);
+                for (let i = 0; i < particles.length; i++) {
+                    particles[i].update(timestamp);
+                    particles[i].draw(bCtx);
+                }
+
+                // Lo-Fi Audio-Visualizer zeichnen
+                drawVisualizer(timestamp);
+
+                requestAnimationFrame(animate);
+            }
+
+            // Initialisierung & Resize-Handling
+            function handleResize() {
+                resizeBokehCanvas();
+                resizeVisCanvas();
+            }
+
+            window.addEventListener('resize', handleResize);
+
+            window.onload = function () {
+                handleResize();
+                initParticles();
+                requestAnimationFrame(animate);
+            };
+        })();
+    </script>
+</body>
+</html>
